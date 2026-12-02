@@ -1,0 +1,7 @@
+# AI-use record
+
+| Date | Tool | What it was used for | How I checked it |
+|---|---|---|---|
+| 21 Oct – 11 Nov 2026 | Claude (Anthropic) | Drafting the proposal, addenda and emails to the Module Leader from my instructions | Read and edited before sending; the Module Leader's feedback was addressed point by point |
+| 2 Dec 2026 | Claude (Anthropic) | First version of the collector, schema, tests and README | Ran the test suite (16 tests) and a collector run; [add your own checks and changes here] |
+| 2 Dec 2026 | Claude (Anthropic) | Label pipeline, features, models, replay, hypothesis test, dashboard, stakeholder queries and 27 tests | Tests run on synthetic data only; [add your own review, changes and rejected suggestions here] |

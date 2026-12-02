@@ -1,0 +1,13 @@
+{
+  "_note": "PENDING written approval of the revised calendar (see docs/decisions.md D2). Times are America/New_York.",
+  "collection_start": "2026-12-03T00:00",
+  "warmup_end": "2026-12-04T00:00",
+  "train_end": "2026-12-08T00:00",
+  "validation_end": "2026-12-09T00:00",
+  "test_end": "2026-12-11T00:00",
+  "final_test_origin": "2026-12-10T22:50",
+  "outcome_cutoff": "2026-12-11T02:00",
+  "decision_hours_et": [6, 22],
+  "dispatch_budgets": [10, 20, 40],
+  "primary_budget": 20
+}

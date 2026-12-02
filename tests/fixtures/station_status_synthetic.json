@@ -1,0 +1,17 @@
+{
+  "_note": "SYNTHETIC TEST FIXTURE - not collected data, never used for analysis",
+  "last_updated": 1765000000,
+  "ttl": 60,
+  "data": {
+    "stations": [
+      {"station_id": "TEST-1", "num_bikes_available": 5, "num_ebikes_available": 1,
+       "num_docks_available": 20, "is_installed": 1, "is_renting": 1, "is_returning": 1,
+       "last_reported": 1764999900},
+      {"station_id": "TEST-2", "num_bikes_available": 0, "num_ebikes_available": 0,
+       "num_docks_available": 30, "is_installed": 1, "is_renting": 1, "is_returning": 1,
+       "last_reported": 1764998000},
+      {"station_id": "TEST-BAD", "num_bikes_available": -3, "num_docks_available": 10,
+       "is_installed": 1, "is_renting": 1, "is_returning": 1, "last_reported": 1764999900}
+    ]
+  }
+}

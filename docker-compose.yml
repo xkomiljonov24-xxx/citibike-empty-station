@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: citibike
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-citibike}
+      POSTGRES_DB: citibike
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U citibike"]
+      interval: 5s
+      retries: 10
+
+  collector:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://citibike:${POSTGRES_PASSWORD:-citibike}@db:5432/citibike
+      COLLECTOR_ID: ${COLLECTOR_ID:-A}
+
+volumes:
+  pgdata:
