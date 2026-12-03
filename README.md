@@ -56,7 +56,7 @@ guard, the hypothesis test and the dashboard. `tests/fixtures/` and `tests/synth
 
 ## Pipeline, models and dashboard (Checkpoints 2–4)
 ```bash
-psql "$DATABASE_URL" -f db/stakeholder_queries.sql            # 5+ stakeholder queries
+python scripts/run_stakeholder_queries.py                    # stakeholder queries (no psql needed)
 python -m pipeline.quality_report --start 2026-12-03T05:00 --end 2026-12-05T05:00
 python -m pipeline.models select    # baseline vs logistic regression vs gradient boosting (validation only)
 python -m pipeline.models freeze    # writes config/frozen.json + models/frozen_model.joblib
@@ -76,3 +76,7 @@ Data comes from the Citi Bike GBFS feed (operated by Lyft) under the NYC Bike Sh
 Agreement, and from Open-Meteo (model-derived estimates, CC BY 4.0). The collected snapshot is
 included only as supporting material for this non-commercial coursework study and is not offered
 as a stand-alone dataset.
+
+## Running the collector on Windows without Docker
+Double-click `scripts/run_collector.bat` (or run it from a terminal). It starts collector A and restarts
+it after 30 seconds if it ever exits. Keep its window open and do not run it from an IDE terminal.

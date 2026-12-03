@@ -26,3 +26,13 @@ data until approved.
 Both collectors (A primary, B backup) write directly to the same database. Rows are never updated
 or deleted (database triggers). `canonical_observations` prefers A over B. Queries for a decision
 time filter on `available_at` first (`collector/queries.py`).
+
+## D4 — Manhattan cohort fixed (2 Dec 2026)
+- Boundary: NYC DCP "Borough Boundaries" (water areas excluded), NYC Open Data, current version 26c, downloaded 2 Dec 2026, stored unchanged as `data/reference/borough_boundaries.geojson` (SHA-256 starts `9677a5c0e497`).
+- Cohort: 690 stations inside the Manhattan polygon, taken from the first station_information snapshot (poll_id 3, 2 Dec 2026). The cohort table rejects changes; stations added to the network later are out of scope.
+
+## D5 — Collection gap on 2–3 Dec 2026
+Collector A stopped after the 2026-12-02 16:50 UTC slot (21:50 Tashkent) because the terminal it ran in was closed when the IDE switched projects, and was restarted on 2026-12-03 around 09:35 UTC. The missing slots are left missing (no backfill is possible from GBFS). They fall in the warm-up day, which only feeds prior historical rates. From then on the collector is started with `scripts/run_collector.bat`, which restarts it automatically if it exits.
+
+## D6 - Placeholder report times from non-reporting stations (3 Dec 2026)
+The first quality report (2 Dec 10:10 to 3 Dec 12:00 UTC) shows 2203 rejected station records, all with last_reported = 1970-01-02T00:00:00Z (Unix time 86400), about 39 per poll. GBFS uses this placeholder for stations that are not currently reporting. These records stay in rejected_records with their reason and the station-slot is treated as missing, so it is never an eligible origin or a valid outcome. The report counts them instead of dropping them silently.
