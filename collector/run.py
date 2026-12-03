@@ -3,6 +3,7 @@
 Usage:
     python -m collector.run            # run forever
     python -m collector.run --once     # one poll for the current slot, then exit
+    python -m collector.run --max-minutes 350   # stop cleanly after 350 minutes (cloud runner)
 """
 import argparse
 import logging
@@ -30,7 +31,8 @@ def next_slot(ts: datetime, minutes: int = 10) -> datetime:
 
 def collect_slot(conn, session, cfg, feeds: dict, slot: datetime, need_info: bool) -> None:
     status = fetch_json(session, feeds["station_status"], cfg.request_timeout)
-    poll_id = save_status_poll(conn, cfg.collector_id, slot, status, cfg.freshness_seconds)
+    poll_id = save_status_poll(conn, cfg.collector_id, slot, status, cfg.freshness_seconds,
+                               cfg.cohort_only)
     log.info("slot %s status poll_id=%s http=%s error=%s", slot.isoformat(), poll_id,
              status.http_status, status.error)
 
@@ -45,6 +47,8 @@ def collect_slot(conn, session, cfg, feeds: dict, slot: datetime, need_info: boo
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--once", action="store_true")
+    parser.add_argument("--max-minutes", type=float, default=None,
+                        help="exit after this many minutes (lets a scheduled cloud job end cleanly)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -53,9 +57,13 @@ def main() -> None:
     session.headers["User-Agent"] = cfg.user_agent
     feeds = discover_feeds(session, cfg.gbfs_discovery_url, cfg.request_timeout)
     last_info_day = None
+    stop_at = utcnow() + timedelta(minutes=args.max_minutes) if args.max_minutes else None
 
     while True:
         slot = floor_slot(utcnow(), cfg.slot_minutes) if args.once else next_slot(utcnow(), cfg.slot_minutes)
+        if stop_at and slot > stop_at:
+            log.info("max-minutes reached; stopping before slot %s", slot.isoformat())
+            break
         if not args.once:
             time.sleep(max(0.0, (slot - utcnow()).total_seconds()))
         need_info = slot.date() != last_info_day

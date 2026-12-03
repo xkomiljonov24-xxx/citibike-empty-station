@@ -80,3 +80,9 @@ as a stand-alone dataset.
 ## Running the collector on Windows without Docker
 Double-click `scripts/run_collector.bat` (or run it from a terminal). It starts collector A and restarts
 it after 30 seconds if it ever exits. Keep its window open and do not run it from an IDE terminal.
+
+## Cloud collection (used for the assessed data)
+The assessed collection runs in GitHub Actions (`.github/workflows/collector.yml`) against a hosted
+PostgreSQL database whose connection string is the repository secret `DATABASE_URL`. To analyse the
+data locally, set `DATABASE_URL` to the same connection string. Daily backups are in the `backup`
+workflow's artifacts. Everything also runs with a local PostgreSQL as described above.

@@ -12,6 +12,7 @@ class Config:
     freshness_seconds: int
     request_timeout: float
     user_agent: str
+    cohort_only: bool = False
 
 
 def load_config() -> Config:
@@ -33,4 +34,5 @@ def load_config() -> Config:
         request_timeout=float(os.environ.get("REQUEST_TIMEOUT", "20")),
         user_agent=os.environ.get(
             "USER_AGENT", "UDE5014CM-student-project/0.1 (non-commercial coursework)"),
+        cohort_only=os.environ.get("STORE_COHORT_ONLY", "0") == "1",
     )

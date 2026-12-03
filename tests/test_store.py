@@ -90,3 +90,20 @@ def test_records_arriving_later_are_not_visible_earlier(conn):
     before = datetime(2000, 1, 1, tzinfo=timezone.utc)
     assert observations_available_at(conn, before) == []
     assert len(observations_available_at(conn, datetime.now(timezone.utc))) == 2
+
+
+def test_cohort_only_mode_stores_only_cohort_stations(conn):
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("""INSERT INTO polls (collector_id, feed, scheduled_slot, request_sent_at,
+                       response_received_at, http_status, source_url, n_records, n_rejected,
+                       collector_version) VALUES ('A','station_information',%s,%s,%s,200,'test',1,0,'test')
+                       RETURNING poll_id""", (SLOT, SLOT, SLOT))
+        info_poll = cur.fetchone()[0]
+        cur.execute("""INSERT INTO cohort_stations (station_id, selected_poll_id, boundary_file,
+                       boundary_sha256) VALUES ('TEST-1', %s, 'test', 'test')""", (info_poll,))
+    save_status_poll(conn, "A", SLOT, fetch(json.loads(FIXTURE.read_text())), 900, cohort_only=True)
+    with conn.cursor() as cur:
+        cur.execute("SELECT DISTINCT station_id FROM station_observations")
+        assert [r[0] for r in cur.fetchall()] == ["TEST-1"]
+        cur.execute("SELECT count(*) FROM rejected_records")
+        assert cur.fetchone()[0] == 0  # TEST-BAD is outside the cohort

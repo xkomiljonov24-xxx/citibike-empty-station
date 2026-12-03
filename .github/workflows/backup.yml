@@ -1,0 +1,25 @@
+# Daily backup of the hosted database as a workflow artifact (kept 30 days).
+name: backup
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 18 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-18
+      - name: Dump
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: /usr/lib/postgresql/18/bin/pg_dump --no-owner --no-privileges -Fc -f citibike-$(date -u +%Y%m%dT%H%M).dump "$DATABASE_URL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: "*.dump"
+          retention-days: 30

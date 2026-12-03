@@ -27,9 +27,13 @@ def _insert_poll(cur, collector_id, feed, slot, fetch: FetchResult, n_records, n
 
 
 def save_status_poll(conn: psycopg.Connection, collector_id: str, slot: datetime,
-                     fetch: FetchResult, freshness_seconds: int) -> int | None:
+                     fetch: FetchResult, freshness_seconds: int,
+                     cohort_only: bool = False) -> int | None:
     """Store one station_status poll in a single transaction. Returns poll_id or None
-    if this collector already stored this slot."""
+    if this collector already stored this slot.
+
+    With cohort_only=True and a fixed cohort, only cohort stations are stored (to fit a
+    small hosted database); the response hash in polls still covers the full payload."""
     with conn.transaction(), conn.cursor() as cur:
         if fetch.payload is None:
             return _insert_poll(cur, collector_id, "station_status", slot, fetch, 0, 0)
@@ -38,6 +42,13 @@ def save_status_poll(conn: psycopg.Connection, collector_id: str, slot: datetime
         except ValidationError as exc:
             return _insert_poll(cur, collector_id, "station_status", slot, fetch, 0, 0,
                                 error=f"invalid payload: {exc}")
+
+        if cohort_only:
+            cur.execute("SELECT station_id FROM cohort_stations")
+            cohort = {r[0] for r in cur.fetchall()}
+            if cohort:
+                stations = [r for r in stations
+                            if isinstance(r, dict) and r.get("station_id") in cohort]
 
         cleaned, rejected = [], []
         for raw in stations:
